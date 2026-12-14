@@ -340,11 +340,14 @@ def ensure_apk():
     if os.environ.get("GITHUB_ACTIONS") == "true":
         # 写死上游仓库：fork 无 Release（fork 不复制 Release），动态拼
         # GITHUB_REPOSITORY 在 fork 上必然 404；失败仍有官方 CDN 兜底
+        # 钉版本：apk-latest 现已滚到 4.3.1，其 classes.dex 中密钥常量类
+        # 没有「孤立引用」形态（10 处定义区连排），_scan_apk_for_key_classes
+        # 的孤立性判定失效。4.2.8 实测仍存在孤立引用（$f），扫描可命中。
         rel_url = ("https://github.com/shovelshit/LynkCoHelper/releases/download/"
-                   "apk-latest/lynkco-latest.apk")
+                   "apk-v4.2.8/lynkco-v4.2.8.apk")
         dest = os.path.join(TOOLS_DIR, "lynkco-latest.apk")
-        print("[*] 尝试从仓库 Release 拉取 APK ...")
-        if _try_download(rel_url, dest, 285):
+        print("[*] 尝试从仓库 Release 拉取 APK（钉版本 v4.2.8）...")
+        if _try_download(rel_url, dest, 320):
             apk = dest
     if apk is None:
         try:
@@ -1044,6 +1047,21 @@ def auto_detect_candidates():
         if os.path.exists(cache):
             with open(cache) as f:
                 return [ln.strip() for ln in f if ln.strip()]
+        # 优先扫描本地已下载的 APK：省掉一次 300MB+ 的 adb pull，
+        # 避免 pull 失败时被误判成「结构变化」。
+        local_apk = os.path.join(TOOLS_DIR, "lynkco-latest.apk")
+        if os.path.exists(local_apk):
+            local_cands = _scan_apk_for_key_classes(local_apk)
+            if local_cands:
+                print(f"[*] 本地 APK 扫描定位密钥常量类："
+                      f"{', '.join(local_cands)}")
+                if ver:
+                    os.makedirs(TOOLS_DIR, exist_ok=True)
+                    with open(os.path.join(TOOLS_DIR,
+                                           f"keyclass-v{ver}.txt"),
+                              "w") as f:
+                        f.write("\n".join(local_cands) + "\n")
+                return local_cands
         base = next((ln.split(":", 1)[1].strip()
                      for ln in adb("shell", "pm", "path", APP).splitlines()
                      if ln.strip()), "")
