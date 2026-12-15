@@ -4,8 +4,6 @@ name: fetch-lynkco-apk
 #   apk-v VERSION  版本 tag（留历史） 
 #   apk-latest     固定 tag，资产 lynkco-latest.apk（提取 CI 的稳定下载源） 
 on: 
-  schedule: 
-    - cron: "0 22 * * *" 
   workflow_dispatch: 
  
 permissions: 
