@@ -1,0 +1,31 @@
+services:
+  lynk-co-helper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: "3.18"
+        ORIGIN: mirrors.ustc.edu.cn
+    image: lynk-co-helper:latest
+    container_name: lynk-co-helper
+    restart: unless-stopped
+    ports:
+      - "5464:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      LYNKCO_REPO: wzxz/LynkCoHelper
+      PYTHONUNBUFFERED: "1"
+      PYTHONUTF8: "1"
+      # CORS_ORIGIN: "*"
+      # LYNKCO_PYTHON: python3
+      # LYNKCO_WORKFLOW_REF: main
+      # LYNKCO_RUN_TIMEOUT_MS: "600000"
+      # LYNKCO_EXTRACT_TIMEOUT_MS: "3900000"
+      # LYNKCO_LOG_FILE: /app/server/logs/server.log
+      # LYNKCO_LOG_MAX_BYTES: "10485760"
+      # LYNKCO_LOG_RETENTION_DAYS: "10"
+    volumes:
+      - ./mount/user.json:/app/server/user.json
+      - ./mount/env.json:/app/server/env.json
+      - ./mount/logs:/app/server/logs

@@ -1,0 +1,14 @@
+.git
+.github
+server/user.json
+server/env.json
+server/logs
+mount/user.json
+mount/env.json
+mount/logs
+LynkCoHelper/env.json
+LynkCoHelper/user.json
+LynkCoHelper/geely_env.json
+LynkCoHelper/__pycache__
+*.har
+*.pyc

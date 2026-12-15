@@ -117,6 +117,13 @@ dmypy.json
 
 # 敏感信息：账号密码/登录token/自定义签名密钥，不应提交到仓库
 /LynkCoHelper/env.json
+/LynkCoHelper/user.json
+/server/user.json
+/server/env.json
+/server/logs/
+/mount/user.json
+/mount/env.json
+/mount/logs/
 /LynkCoHelper/geely_env.json
 /LynkCoHelper/beta/
 
