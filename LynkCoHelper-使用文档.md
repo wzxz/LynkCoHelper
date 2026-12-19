@@ -33,6 +33,66 @@
    - 通常是一串 32 位（或 16 位）十六进制字符。
 5. 确认 `refreshToken` 和 `deviceId` **来自同一次登录、同一台设备**，否则续期会失败。
 
+#### 手机抓包步骤（iPhone + ProxyPin）
+
+下面以 **iPhone + ProxyPin** 为例。抓包是将领克 App 的登录和分享记录保存成文件，供后续提取凭据或导入使用。
+
+1. 在 App Store 搜索并安装 **ProxyPin**。
+
+<img src="docs/capture/01-appstore-install.webp" alt="图 02 · 第 1 步：在 App Store 安装 ProxyPin" width="360">
+
+2. 打开 ProxyPin，找到 **HTTPS 代理 → 安装根证书**，按提示下载证书描述文件。
+
+<img src="docs/capture/02-certificate-entry.webp" alt="图 03 · 第 2 步：打开 HTTPS 代理，进入安装根证书" width="360">
+
+3. 打开 iPhone **设置 → 已下载描述文件**，核对是 ProxyPin 的证书，按系统提示安装。如果没有此入口，可到 **通用 → VPN 与设备管理** 中查找。
+
+<img src="docs/capture/04-install-profile.webp" alt="图 04 · 第 3 步：在 iPhone 设置中安装 ProxyPin CA 描述文件" width="360">
+
+4. 进入 **设置 → 通用 → 关于本机 → 证书信任设置**，确认对应证书后开启完全信任，以便 ProxyPin 抓取领克 App 的记录。
+
+<img src="docs/capture/06-trust-certificate.webp" alt="图 05 · 第 4 步：开启 ProxyPin CA 的完全信任" width="360">
+
+5. 回到 ProxyPin，确认 HTTPS 抓包已开启，点击开始按钮。首次出现添加 VPN 配置的提示时，确认应用为 ProxyPin 后允许添加。
+
+<img src="docs/capture/07-start-capture.webp" alt="图 06 · 第 5 步：回到 ProxyPin，点击开始按钮" width="360">
+
+<img src="docs/capture/08-allow-vpn.webp" alt="图 07 · 首次抓包：核对应用名称后允许添加 VPN 配置" width="360">
+
+> 只抓取自己的账号。抓包记录和导出的 HAR 文件含有登录凭据，请不要发给陌生人或公开分享。完成抓包后关闭 ProxyPin 的抓包开关；不再使用时可移除相关证书与配置。本教程的操作路径适用于 iPhone，Android 使用效果尚未验证。
+
+#### 抓取登录和分享记录
+
+先登录领克 App：
+
+1. 保持 ProxyPin 抓包运行，打开领克 App。
+2. 如果没有抓到登录记录，可在领克 App 退出后，使用 **手机验证码** 或 **一键登录** 重新登录。
+3. 回到 ProxyPin，分别搜索下面的关键词。找到其中一种成功的登录或刷新记录即可。
+
+| 搜索关键词 | 对应操作 |
+| --- | --- |
+| `mobileCodeLogin` | 手机验证码登录 |
+| `onekey/mobileLogin` | 手机一键登录 |
+| `refresh` | App 自动刷新登录 |
+
+<img src="docs/capture/10-refresh-request.webp" alt="图 08 · 搜索 refresh，找到登录刷新记录" width="360">
+
+再打开文章分享菜单：
+
+1. 保持抓包运行，回到领克 App，打开一篇可以分享的文章或动态。
+
+<img src="docs/capture/11-lynkco-post.webp" alt="图 09 · 打开领克文章，点击底部分享按钮" width="360">
+
+2. 点击 **分享按钮**，打开分享菜单即可，通常无需发送给联系人。
+
+<img src="docs/capture/12-share-sheet.webp" alt="图 10 · 打开分享菜单，通常无需发给联系人" width="360">
+
+3. 回到 ProxyPin，搜索 **`getShareCode`**，确认出现成功的分享记录。
+
+<img src="docs/capture/13-share-code-request.webp" alt="图 11 · 搜索 getShareCode，确认抓到了分享记录" width="360">
+
+**这两步使用同一个领克账号完成。** 抓到登录记录后直接打开分享菜单，期间不要切换账号或再次退出登录。找到登录请求后，再按本节上面的步骤从请求响应 / 请求参数中提取 `refreshToken` 和 `deviceId`。
+
 也可以运行仓库自带的交互式登录脚本，完成本地极验滑块和短信验证码后，脚本会自动把 `token` / `refreshToken` / `deviceId` 写入 `env.json`：
 
 ```bash
